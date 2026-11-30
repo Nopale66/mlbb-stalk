@@ -1,120 +1,63 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MLBB Stalker — Player Profile & Skin Lookup</title>
+  <title>MLBB Stalker — Text Output</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/heroes.js"></script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-indigo-500 selection:text-white">
+<body class="bg-zinc-950 text-zinc-100 min-h-screen font-mono p-4 sm:p-6">
 
-  <!-- Navbar -->
-  <header class="border-b border-slate-800/80 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-4">
-        <a href="/" class="flex items-center gap-2 font-bold text-base sm:text-lg tracking-tight">
-          <span class="bg-indigo-600 text-white text-xs px-2 py-1 rounded-md font-black tracking-wider">ML</span>
-          <span>MLBB Stalker</span>
-        </a>
-        <nav class="flex gap-1 text-xs sm:text-sm">
-          <button onclick="switchTab('lookup')" id="tab-lookup"
-            class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-medium transition">Lookup</button>
-          <button onclick="switchTab('history')" id="tab-history"
-            class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-medium transition">
-            History <span id="hist-badge" class="ml-1 text-xs bg-slate-800 px-1.5 py-0.5 rounded-full">0</span>
-          </button>
-        </nav>
-      </div>
-
-      <div class="flex items-center gap-2 text-xs">
-        <span class="hidden sm:inline text-slate-400">Checks</span>
-        <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-bold px-2.5 py-1 rounded-full tracking-wide">
-          UNLIMITED
-        </span>
-      </div>
+  <div class="max-w-2xl mx-auto space-y-4">
+    <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+      <h1 class="font-bold text-base text-white">MLBB Stalker (Full Text)</h1>
+      <span class="text-xs text-emerald-400">● READY</span>
     </div>
-  </header>
 
-  <main class="max-w-5xl mx-auto px-4 py-8">
-    <!-- VIEW LOOKUP -->
-    <section id="view-lookup">
-      <div class="text-center max-w-2xl mx-auto mb-7">
-        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2.5 bg-gradient-to-r from-white via-slate-200 to-indigo-300 bg-clip-text text-transparent">
-          MLBB Player Profile & Skin Lookup
-        </h1>
-        <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
-          Inspect full Mobile Legends: Bang Bang profiles, win rates across modes, top heroes, recent matches, and estimated skin collection value.
-        </p>
+    <!-- Form Input Simpel -->
+    <form onsubmit="handleSearch(event)" class="flex flex-col sm:flex-row gap-2">
+      <input id="roleId" type="text" inputmode="numeric" placeholder="Role ID (cth: 100530357)" required
+        class="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-zinc-500" />
+      <input id="zoneId" type="text" inputmode="numeric" placeholder="Zone (2521)" required
+        class="w-full sm:w-28 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-zinc-500" />
+      <button id="btn-submit" type="submit"
+        class="bg-white hover:bg-zinc-200 disabled:opacity-50 text-black font-bold px-4 py-2 rounded-lg text-sm cursor-pointer">
+        Cek
+      </button>
+    </form>
+
+    <div class="flex items-center justify-between text-xs text-zinc-400">
+      <span>Bisa langsung paste <code class="text-zinc-200">100530357 (2521)</code></span>
+      <button type="button" onclick="tryPreset('100530357', '2521')" class="text-amber-400 hover:underline cursor-pointer">
+        Tes Akun Contoh (Ndhaha)
+      </button>
+    </div>
+
+    <!-- Status Loading / Error -->
+    <div id="status" class="hidden text-xs text-zinc-400 py-4"></div>
+
+    <!-- Hasil Teks Lengkap -->
+    <div id="output-wrap" class="hidden space-y-2">
+      <div class="flex justify-end">
+        <button id="btn-copy" onclick="copyText()" class="text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-3 py-1.5 rounded-lg cursor-pointer">
+          Copy Semua Teks
+        </button>
       </div>
-
-      <!-- Form Pencarian -->
-      <form onsubmit="handleSearch(event)" class="max-w-2xl mx-auto bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-2xl mb-8">
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div class="sm:col-span-6">
-            <label for="roleId" class="block text-xs font-medium text-slate-400 mb-1.5">Role ID</label>
-            <input id="roleId" type="text" inputmode="numeric" placeholder="100042041" required
-              class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
-          </div>
-          <div class="sm:col-span-3">
-            <label for="zoneId" class="block text-xs font-medium text-slate-400 mb-1.5">Zone ID</label>
-            <input id="zoneId" type="text" inputmode="numeric" placeholder="2515" required
-              class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
-          </div>
-          <div class="sm:col-span-3 flex items-end">
-            <button id="btn-submit" type="submit"
-              class="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] disabled:opacity-50 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition cursor-pointer shadow-lg shadow-indigo-600/20">
-              Check
-            </button>
-          </div>
-        </div>
-
-        <div class="mt-3.5 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-          <span>Auto-splits pasted IDs like <code class="text-slate-300 bg-slate-950 px-1.5 py-0.5 rounded">100042041 (2515)</code>.</span>
-          <button type="button" onclick="tryPreset('100042041', '2515')"
-            class="text-indigo-400 hover:text-indigo-300 font-medium hover:underline cursor-pointer">
-            Try YouTuber Ndhaha's account ->
-          </button>
-        </div>
-      </form>
-
-      <!-- Loading State -->
-      <div id="loading" class="hidden max-w-2xl mx-auto text-center py-14">
-        <div class="inline-block w-9 h-9 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-3"></div>
-        <p class="text-sm font-medium text-slate-300">Menghubungkan ke server Moonton...</p>
-        <p class="text-xs text-slate-500 mt-1">Mengambil profil, statistik mode, dan koleksi skin</p>
-      </div>
-
-      <!-- Error State -->
-      <div id="error-box" class="hidden max-w-2xl mx-auto bg-rose-950/50 border border-rose-800/80 text-rose-200 rounded-xl p-4 text-sm mb-6"></div>
-
-      <!-- Hasil Lengkap -->
-      <div id="result" class="hidden space-y-6"></div>
-    </section>
-
-    <!-- VIEW HISTORY -->
-    <section id="view-history" class="hidden max-w-3xl mx-auto">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h2 class="text-lg font-bold">Lookup History</h2>
-          <p class="text-xs text-slate-400">Tersimpan otomatis di browser kamu</p>
-        </div>
-        <button onclick="clearHistory()" class="text-xs text-rose-400 hover:text-rose-300 hover:underline">Clear All</button>
-      </div>
-      <div id="history-list" class="space-y-2.5"></div>
-    </section>
-  </main>
+      <pre id="output-text" class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 text-xs sm:text-sm text-zinc-200 whitespace-pre-wrap leading-relaxed overflow-x-auto"></pre>
+    </div>
+  </div>
 
   <script>
     const roleInput = document.getElementById('roleId');
     const zoneInput = document.getElementById('zoneId');
-    let lastRawData = null;
 
+    // Auto-split format "100530357 (2521)"
     roleInput.addEventListener('input', (e) => {
-      const match = e.target.value.match(/(\d+)\s*[\(\-\/\s]\s*(\d+)/);
-      if (match) {
-        roleInput.value = match[1];
-        zoneInput.value = match[2];
+      const m = e.target.value.match(/(\d+)\s*[\(\-\/\s]\s*(\d+)/);
+      if (m) {
+        roleInput.value = m[1];
+        zoneInput.value = m[2];
       }
     });
 
@@ -124,30 +67,7 @@
       handleSearch();
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    function formatNum(n) {
-      return Number(n || 0).toLocaleString('id-ID');
-    }
-
-    function switchTab(tab) {
-      document.getElementById('view-lookup').classList.toggle('hidden', tab !== 'lookup');
-      document.getElementById('view-history').classList.toggle('hidden', tab !== 'history');
-
-      document.getElementById('tab-lookup').className = tab === 'lookup'
-        ? 'px-3 py-1.5 rounded-lg bg-slate-800 text-white font-medium transition'
-        : 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-medium transition';
-
-      document.getElementById('tab-history').className = tab === 'history'
-        ? 'px-3 py-1.5 rounded-lg bg-slate-800 text-white font-medium transition'
-        : 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-medium transition';
-
-      if (tab === 'history') renderHistory();
-    }
+    const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
 
     async function handleSearch(e) {
       if (e) e.preventDefault();
@@ -156,392 +76,131 @@
       if (!id || !zone) return;
 
       const btn = document.getElementById('btn-submit');
-      const loading = document.getElementById('loading');
-      const errorBox = document.getElementById('error-box');
-      const resultBox = document.getElementById('result');
+      const status = document.getElementById('status');
+      const wrap = document.getElementById('output-wrap');
 
       btn.disabled = true;
-      loading.classList.remove('hidden');
-      errorBox.classList.add('hidden');
-      resultBox.classList.add('hidden');
+      wrap.classList.add('hidden');
+      status.classList.remove('hidden');
+      status.className = 'text-xs text-amber-400 py-4';
+      status.textContent = 'Mengambil data dari server Moonton...';
 
       try {
         const res = await fetch(`/api/stalk?id=${encodeURIComponent(id)}&zone=${encodeURIComponent(zone)}`);
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Gagal mengambil data pemain.');
+        if (!res.ok) throw new Error(data.error || 'Gagal mengambil data.');
 
-        lastRawData = data;
-        saveHistory(data);
-        renderResult(data);
+        status.classList.add('hidden');
+        document.getElementById('output-text').textContent = formatFullText(data);
+        wrap.classList.remove('hidden');
       } catch (err) {
-        errorBox.textContent = err.message;
-        errorBox.classList.remove('hidden');
+        status.className = 'text-xs text-rose-400 bg-rose-950/40 border border-rose-900 rounded-lg p-3';
+        status.textContent = `ERROR: ${err.message}`;
       } finally {
         btn.disabled = false;
-        loading.classList.add('hidden');
       }
     }
 
-    function renderResult(data) {
+    function formatFullText(data) {
       const p = data.profile || {};
       const s = data.stats || {};
       const c = p.collection || {};
       const q = c.qualities || {};
-      const kills = s.kills || {};
+      const k = s.kills || {};
       const avg = s.avg || {};
 
-      const estDiamonds =
-        ((q.common || 0) * 269) +
-        ((q.exceptional || 0) * 599) +
-        ((q.deluxe || 0) * 899) +
-        ((q.grand || 0) * 3000);
-      const estIdr = Math.round(estDiamonds * 265);
+      const estDm = ((q.common || 0) * 269) + ((q.exceptional || 0) * 599) + ((q.deluxe || 0) * 899) + ((q.grand || 0) * 3000);
+      const estRp = Math.round(estDm * 265);
 
-      const colPoints = Number(c.points || 0);
-      const colNext = Number(c.nextLevelPoints || colPoints || 1);
-      const colPct = Math.min(100, Math.round((colPoints / colNext) * 100));
+      const lines = [];
 
-      const initials = (p.name || 'ML').replace(/[^a-zA-Z0-9]/g, '').slice(0, 2).toUpperCase() || 'ML';
+      // 1. PROFIL
+      lines.push('=== PROFIL PEMAIN ===');
+      lines.push(`Nickname      : ${p.name || '-'}`);
+      lines.push(`ID (Zone)     : ${data.roleId} (${data.zoneId})`);
+      lines.push(`Level         : ${p.level || '-'}`);
+      lines.push(`Region        : ${(p.countryCode || '-').toUpperCase()}`);
+      lines.push(`Rank Sekarang : ${p.rank?.fullName || 'Unranked'} (${p.rankPoints ?? 0} pts/stars)`);
+      lines.push(`Rank Tertinggi: ${p.highestRankPoints ? `Mythic (${p.highestRankPoints} pts/stars)` : '-'}`);
+      lines.push(`Credit Score  : ${p.creditScore ?? '-'}`);
+      lines.push(`Bio           : ${p.signature || '-'}`);
+      lines.push(`Sosial        : ${fmt(p.followers)} Followers | ${fmt(p.following)} Following | ${fmt(p.likes)} Likes (${fmt(p.battleLikes)} Battle Likes)`);
+      if (p.lastLoginAt) lines.push(`Login Terakhir: ${new Date(p.lastLoginAt).toLocaleString('id-ID')}`);
+      lines.push('');
 
-      const modeEntries = Object.entries(s.byType || {});
-      const modeCards = modeEntries.map(([type, m]) => {
-        const matches = Number(m.matches || 0);
-        const wins = Number(m.wins ?? m.win ?? 0);
-        const wr = matches ? ((wins / matches) * 100).toFixed(1) : '0.0';
-        const modeLabel = window.MLBB_DATA.getModeName(type);
-        return `
-          <div class="bg-slate-950/90 border border-slate-800/90 rounded-xl p-3.5">
-            <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-              <span class="font-medium text-slate-300">${escapeHtml(modeLabel)}</span>
-              <span>${formatNum(matches)} match</span>
-            </div>
-            <div class="flex items-baseline justify-between mb-2">
-              <span class="text-xl font-extrabold ${Number(wr) >= 50 ? 'text-emerald-400' : 'text-amber-400'}">${wr}%</span>
-              <span class="text-xs text-slate-500">${formatNum(wins)}W - ${formatNum(Math.max(0, matches - wins))}L</span>
-            </div>
-            <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-              <div class="h-full ${Number(wr) >= 50 ? 'bg-emerald-500' : 'bg-amber-500'}" style="width: ${Math.min(100, Number(wr))}%"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      // 2. KOLEKSI & SKIN
+      lines.push('=== KOLEKSI HERO & SKIN ===');
+      lines.push(`Total Hero    : ${p.heroCount ?? 0}`);
+      lines.push(`Total Skin    : ${p.skinCount ?? 0}`);
+      lines.push(`Collector     : Lv.${c.level ?? 0} (${fmt(c.points)} / ${fmt(c.nextLevelPoints)} pts)`);
+      lines.push(`Tier Skin     : Common (${q.common ?? 0}) | Exceptional (${q.exceptional ?? 0}) | Deluxe (${q.deluxe ?? 0}) | Grand (${q.grand ?? 0})`);
+      lines.push(`Estimasi Nilai: ~${fmt(estDm)} Diamond (~Rp ${fmt(estRp)})`);
+      lines.push('');
 
-      const topHeroes = (s.heroes || [])
-        .slice()
-        .sort((a, b) => (b.matches || 0) - (a.matches || 0))
-        .slice(0, 10)
-        .map(h => {
+      // 3. STATISTIK KARIER
+      lines.push('=== STATISTIK KARIER ===');
+      lines.push(`Total Match   : ${fmt(s.totalMatches ?? p.totalMatches)}`);
+      lines.push(`Win / Lose    : ${fmt(s.wins)} Win / ${fmt(s.losses)} Lose`);
+      lines.push(`Win Rate      : ${s.winRate ?? 0}%`);
+      lines.push(`MVP           : ${fmt(s.mvp)} (Lose MVP: ${fmt(s.loseMvp)})`);
+      lines.push(`Multi-Kill    : Savage (${fmt(k.penta)}) | Maniac (${fmt(k.quadra)}) | Triple (${fmt(k.triple)}) | Double (${fmt(k.double)})`);
+      lines.push(`Rata-rata     : KDA ${avg.kda ?? '-'} | Teamfight ${avg.join ?? '-'}% | Gold ${fmt(avg.money)} | Hero Dmg ${fmt(avg.damage)} | Taken ${fmt(avg.taken)} | Turret ${fmt(avg.tower)}`);
+      lines.push('');
+
+      // 4. STATISTIK PER MODE
+      const modes = Object.entries(s.byType || {});
+      if (modes.length) {
+        lines.push('=== WIN RATE PER MODE ===');
+        for (const [type, m] of modes) {
+          const mt = Number(m.matches || 0);
+          const wn = Number(m.wins ?? m.win ?? 0);
+          const wr = mt ? ((wn / mt) * 100).toFixed(1) : '0.0';
+          const label = window.MLBB_DATA.getModeName(type).padEnd(16, ' ');
+          lines.push(`- ${label}: ${wr}% WR (${fmt(wn)}W / ${fmt(mt)} Match)`);
+        }
+        lines.push('');
+      }
+
+      // 5. TOP HEROES (SEMUA HERO YANG DIMAINKAN)
+      const heroes = (s.heroes || []).slice().sort((a, b) => (b.matches || 0) - (a.matches || 0));
+      if (heroes.length) {
+        lines.push(`=== DAFTAR HERO (${heroes.length} HERO) ===`);
+        heroes.forEach((h, i) => {
           const hero = window.MLBB_DATA.getHero(h.heroId);
-          const matches = Number(h.matches || 0);
-          const wins = Number(h.wins || 0);
-          const wr = matches ? ((wins / matches) * 100).toFixed(1) : '0.0';
-          return `
-            <div class="flex items-center justify-between bg-slate-950/90 border border-slate-800/90 rounded-xl px-3.5 py-2.5">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-lg bg-gradient-to-br ${hero.gradient} flex items-center justify-center font-bold text-xs text-white shrink-0 shadow">
-                  ${hero.initials}
-                </div>
-                <div class="truncate">
-                  <div class="font-semibold text-sm text-slate-100 truncate">${escapeHtml(hero.name)}</div>
-                  <div class="text-xs text-slate-400">${hero.role} • ${formatNum(matches)} Match</div>
-                </div>
-              </div>
-              <div class="text-right shrink-0 ml-2">
-                <div class="font-bold text-sm ${Number(wr) >= 55 ? 'text-emerald-400' : Number(wr) >= 50 ? 'text-sky-400' : 'text-amber-400'}">${wr}%</div>
-                <div class="text-[11px] text-slate-500">${wins}W / ${Math.max(0, matches - wins)}L</div>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-      const recentMatches = (s.matches || []).slice(0, 10).map(m => {
-        const d = m.detail || m;
-        const isWin = Boolean(d.win ?? m.win);
-        const hero = window.MLBB_DATA.getHero(d.heroId || m.heroId);
-        const k = d.kill ?? 0, de = d.death ?? 0, a = d.assist ?? 0;
-        const gold = d.money ?? d.gold;
-        const dmg = d.damage;
-        return `
-          <div class="flex items-center justify-between bg-slate-950/90 border border-slate-800/90 border-l-4 ${isWin ? 'border-l-emerald-500' : 'border-l-rose-500'} rounded-xl px-3.5 py-2.5">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-9 h-9 rounded-lg bg-gradient-to-br ${hero.gradient} flex items-center justify-center font-bold text-xs text-white shrink-0">
-                ${hero.initials}
-              </div>
-              <div class="truncate">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold ${isWin ? 'text-emerald-400' : 'text-rose-400'}">${isWin ? 'VICTORY' : 'DEFEAT'}</span>
-                  <span class="text-sm font-semibold text-slate-200 truncate">${escapeHtml(hero.name)}</span>
-                </div>
-                <div class="text-[11px] text-slate-400">
-                  ${gold != null ? `Gold: ${formatNum(gold)}` : ''}
-                  ${dmg != null ? ` • Dmg: ${formatNum(dmg)}` : ''}
-                </div>
-              </div>
-            </div>
-            <div class="text-right font-mono shrink-0 ml-2">
-              <div class="text-sm font-bold text-white">${k} / <span class="text-rose-400">${de}</span> / ${a}</div>
-              <div class="text-[10px] text-slate-500">K / D / A</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const resultBox = document.getElementById('result');
-      resultBox.innerHTML = `
-        <!-- 1. HEADER PROFIL -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-start gap-4">
-              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-600 flex items-center justify-center text-xl font-black text-white shrink-0 shadow-lg">
-                ${escapeHtml(initials)}
-              </div>
-              <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <h2 class="text-xl sm:text-2xl font-extrabold text-white">${escapeHtml(p.name)}</h2>
-                  <span class="text-xs font-semibold bg-slate-800 text-slate-200 px-2.5 py-0.5 rounded-md">Lv. ${p.level || '-'}</span>
-                  ${p.certified ? `<span class="text-xs font-semibold bg-sky-500/15 text-sky-400 border border-sky-500/30 px-2 py-0.5 rounded-md">✓ Verified</span>` : ''}
-                  ${data.cached ? `<span class="text-[11px] bg-slate-800/80 text-slate-400 px-2 py-0.5 rounded">Cached</span>` : ''}
-                </div>
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 mt-1">
-                  <span>ID: <strong class="text-slate-200 font-mono">${data.roleId} (${data.zoneId})</strong></span>
-                  ${p.countryCode ? `<span>Region: <strong class="text-slate-200">${escapeHtml(p.countryCode.toUpperCase())}</strong></span>` : ''}
-                  <span>Credit Score: <strong class="text-emerald-400">${p.creditScore ?? '-'}</strong></span>
-                </div>
-                ${p.signature ? `<p class="text-xs sm:text-sm text-slate-300 italic mt-2.5 bg-slate-950/70 border border-slate-800/80 rounded-lg px-3 py-1.5 inline-block">"${escapeHtml(p.signature)}"</p>` : ''}
-              </div>
-            </div>
-
-            <!-- Rank Box -->
-            <div class="bg-gradient-to-br from-indigo-950 to-slate-950 border border-indigo-500/30 rounded-xl px-4 py-3 sm:text-right shrink-0">
-              <div class="text-[11px] uppercase tracking-wider text-indigo-300 font-semibold">Current Rank</div>
-              <div class="text-xl font-black text-white mt-0.5">${escapeHtml(p.rank?.fullName || 'Unranked')}</div>
-              ${p.highestRankPoints ? `<div class="text-xs text-slate-400 mt-0.5">Highest Pts: <span class="text-amber-400 font-semibold">${p.highestRankPoints}</span></div>` : ''}
-            </div>
-          </div>
-
-          <!-- Social & Core Metrics -->
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6 pt-5 border-t border-slate-800/80 text-center">
-            <div class="bg-slate-950/60 rounded-xl p-2.5">
-              <div class="text-[11px] text-slate-400">Total Matches</div>
-              <div class="text-base font-extrabold text-white mt-0.5">${formatNum(s.totalMatches ?? p.totalMatches)}</div>
-            </div>
-            <div class="bg-slate-950/60 rounded-xl p-2.5">
-              <div class="text-[11px] text-slate-400">Overall Win Rate</div>
-              <div class="text-base font-extrabold text-emerald-400 mt-0.5">${s.winRate ?? 0}%</div>
-            </div>
-            <div class="bg-slate-950/60 rounded-xl p-2.5">
-              <div class="text-[11px] text-slate-400">Total MVP</div>
-              <div class="text-base font-extrabold text-amber-400 mt-0.5">${formatNum(s.mvp)}</div>
-            </div>
-            <div class="bg-slate-950/60 rounded-xl p-2.5">
-              <div class="text-[11px] text-slate-400">Profile Likes</div>
-              <div class="text-base font-extrabold text-pink-400 mt-0.5">${formatNum(p.likes)}</div>
-            </div>
-            <div class="bg-slate-950/60 rounded-xl p-2.5 col-span-2 sm:col-span-1">
-              <div class="text-[11px] text-slate-400">Followers / Following</div>
-              <div class="text-base font-extrabold text-slate-200 mt-0.5">${formatNum(p.followers)} / ${formatNum(p.following)}</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. KOLEKSI SKIN & ESTIMASI HARGA -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div>
-              <h3 class="font-bold text-base sm:text-lg text-white">Skin Collection & Estimated Value</h3>
-              <p class="text-xs text-slate-400">Berdasarkan tier kualitas skin & poin kolektor akun</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-xl">
-                ~${formatNum(estDiamonds)} 💎
-              </span>
-              <span class="text-xs font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-xl">
-                ~Rp ${formatNum(estIdr)}
-              </span>
-            </div>
-          </div>
-
-          <!-- Collector Progress Bar -->
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 mb-4">
-            <div class="flex items-center justify-between text-xs mb-1.5">
-              <span class="font-bold text-indigo-400">Collector Level ${c.level ?? 0}</span>
-              <span class="text-slate-400">${formatNum(colPoints)} / ${formatNum(colNext)} pts (${colPct}%)</span>
-            </div>
-            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-              <div class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full" style="width: ${colPct}%"></div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm">
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div class="text-xs text-slate-400">Heroes / Skins</div>
-              <div class="text-base font-extrabold text-white mt-0.5">${p.heroCount ?? 0} / ${p.skinCount ?? 0}</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div class="text-xs text-slate-400">Common</div>
-              <div class="text-base font-extrabold text-slate-200 mt-0.5">${q.common ?? 0}</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div class="text-xs text-slate-400">Exceptional</div>
-              <div class="text-base font-extrabold text-sky-400 mt-0.5">${q.exceptional ?? 0}</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div class="text-xs text-slate-400">Deluxe</div>
-              <div class="text-base font-extrabold text-purple-400 mt-0.5">${q.deluxe ?? 0}</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 col-span-2 sm:col-span-1">
-              <div class="text-xs text-slate-400">Grand</div>
-              <div class="text-base font-extrabold text-amber-400 mt-0.5">${q.grand ?? 0}</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. CAREER COMBAT & MULTI-KILLS -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
-          <h3 class="font-bold text-base sm:text-lg text-white mb-4">Combat Highlights & Averages</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
-              <div class="text-xs text-slate-400">Savage (Penta)</div>
-              <div class="text-lg font-black text-rose-400 mt-0.5">${formatNum(kills.penta)}</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
-              <div class="text-xs text-slate-400">Maniac (Quadra)</div>
-              <div class="text-lg font-black text-amber-400 mt-0.5">${formatNum(kills.quadra)}</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
-              <div class="text-xs text-slate-400">Triple Kill</div>
-              <div class="text-lg font-black text-purple-400 mt-0.5">${formatNum(kills.triple)}</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
-              <div class="text-xs text-slate-400">Double Kill</div>
-              <div class="text-lg font-black text-sky-400 mt-0.5">${formatNum(kills.double)}</div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-center text-xs">
-            <div class="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5">
-              <div class="text-slate-400">Avg KDA</div>
-              <div class="font-bold text-sm text-white mt-0.5">${avg.kda ?? '-'}</div>
-            </div>
-            <div class="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5">
-              <div class="text-slate-400">Teamfight</div>
-              <div class="font-bold text-sm text-white mt-0.5">${avg.join != null ? avg.join + '%' : '-'}</div>
-            </div>
-            <div class="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5">
-              <div class="text-slate-400">Gold / Min</div>
-              <div class="font-bold text-sm text-amber-300 mt-0.5">${formatNum(avg.money)}</div>
-            </div>
-            <div class="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5">
-              <div class="text-slate-400">Hero Dmg</div>
-              <div class="font-bold text-sm text-rose-300 mt-0.5">${formatNum(avg.damage)}</div>
-            </div>
-            <div class="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5">
-              <div class="text-slate-400">Dmg Taken</div>
-              <div class="font-bold text-sm text-emerald-300 mt-0.5">${formatNum(avg.taken)}</div>
-            </div>
-            <div class="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5">
-              <div class="text-slate-400">Turret Dmg</div>
-              <div class="font-bold text-sm text-sky-300 mt-0.5">${formatNum(avg.tower)}</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4. WIN RATE ACROSS MODES -->
-        ${modeCards ? `
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
-          <h3 class="font-bold text-base sm:text-lg text-white mb-4">Win Rates Across Modes</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">${modeCards}</div>
-        </div>` : ''}
-
-        <!-- 5. TOP HEROES & 10 MATCH TERAKHIR -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
-            <h3 class="font-bold text-base sm:text-lg text-white mb-4">Top Heroes (Most Played)</h3>
-            <div class="space-y-2.5">${topHeroes || '<p class="text-xs text-slate-500">Daftar hero disembunyikan pemain.</p>'}</div>
-          </div>
-
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
-            <h3 class="font-bold text-base sm:text-lg text-white mb-4">Recent Matches (Last 10)</h3>
-            <div class="space-y-2.5">${recentMatches || '<p class="text-xs text-slate-500">Riwayat pertandingan disembunyikan pemain.</p>'}</div>
-          </div>
-        </div>
-
-        <!-- 6. RAW JSON TOGGLE -->
-        <div class="text-center pt-2">
-          <button onclick="toggleRawJson()" class="text-xs text-slate-500 hover:text-slate-300 underline cursor-pointer">
-            Toggle Raw JSON Response
-          </button>
-          <pre id="raw-json" class="hidden mt-3 text-left bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs text-slate-300 overflow-x-auto max-h-96"></pre>
-        </div>
-      `;
-
-      resultBox.classList.remove('hidden');
-    }
-
-    function toggleRawJson() {
-      const pre = document.getElementById('raw-json');
-      if (!pre) return;
-      pre.classList.toggle('hidden');
-      if (!pre.classList.contains('hidden') && lastRawData) {
-        pre.textContent = JSON.stringify(lastRawData, null, 2);
+          const mt = Number(h.matches || 0);
+          const wn = Number(h.wins || 0);
+          const wr = mt ? ((wn / mt) * 100).toFixed(1) : '0.0';
+          lines.push(`${String(i + 1).padStart(3, ' ')}. ${hero.name} (${hero.role}) — ${mt} Match | ${wr}% WR (${wn}W)`);
+        });
+        lines.push('');
       }
+
+      // 6. 10 MATCH TERAKHIR
+      const matches = (s.matches || []).slice(0, 10);
+      if (matches.length) {
+        lines.push('=== 10 MATCH TERAKHIR ===');
+        matches.forEach((m, i) => {
+          const d = m.detail || m;
+          const win = Boolean(d.win ?? m.win) ? 'WIN ' : 'LOSE';
+          const hero = window.MLBB_DATA.getHero(d.heroId || m.heroId);
+          const kda = `${d.kill ?? 0}/${d.death ?? 0}/${d.assist ?? 0}`;
+          const gold = d.money != null ? ` | Gold: ${fmt(d.money)}` : '';
+          const dmg = d.damage != null ? ` | Dmg: ${fmt(d.damage)}` : '';
+          lines.push(`${String(i + 1).padStart(2, ' ')}. [${win}] ${hero.name} — KDA ${kda}${gold}${dmg}`);
+        });
+      }
+
+      return lines.join('\n');
     }
 
-    function getHistory() {
-      try { return JSON.parse(localStorage.getItem('mlbb_history') || '[]'); }
-      catch { return []; }
-    }
-
-    function saveHistory(data) {
-      const list = getHistory().filter(item => !(item.roleId === data.roleId && item.zoneId === data.zoneId));
-      list.unshift({
-        roleId: data.roleId,
-        zoneId: data.zoneId,
-        name: data.profile?.name || 'Unknown',
-        rank: data.profile?.rank?.fullName || 'Unranked',
-        time: new Date().toLocaleString('id-ID')
+    function copyText() {
+      const text = document.getElementById('output-text').textContent;
+      navigator.clipboard?.writeText(text).then(() => {
+        const btn = document.getElementById('btn-copy');
+        btn.textContent = 'Tersalin!';
+        setTimeout(() => { btn.textContent = 'Copy Semua Teks'; }, 2000);
       });
-      localStorage.setItem('mlbb_history', JSON.stringify(list.slice(0, 30)));
-      updateHistoryCount();
     }
-
-    function updateHistoryCount() {
-      document.getElementById('hist-badge').textContent = getHistory().length;
-    }
-
-    function clearHistory() {
-      localStorage.removeItem('mlbb_history');
-      renderHistory();
-      updateHistoryCount();
-    }
-
-    function renderHistory() {
-      const list = getHistory();
-      const container = document.getElementById('history-list');
-      if (!list.length) {
-        container.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-xl p-8 text-center text-sm text-slate-500">Belum ada riwayat pencarian.</div>';
-        return;
-      }
-      container.innerHTML = list.map(item => `
-        <div onclick="loadFromHistory('${item.roleId}', '${item.zoneId}')"
-          class="flex items-center justify-between bg-slate-900 hover:bg-slate-800/90 border border-slate-800 rounded-xl p-4 cursor-pointer transition">
-          <div>
-            <div class="font-bold text-sm text-white">${escapeHtml(item.name)} <span class="text-indigo-400 font-semibold ml-1">• ${escapeHtml(item.rank)}</span></div>
-            <div class="text-xs text-slate-400 font-mono mt-0.5">ID: ${item.roleId} (${item.zoneId})</div>
-          </div>
-          <div class="text-xs text-slate-500">${item.time}</div>
-        </div>
-      `).join('');
-    }
-
-    function loadFromHistory(id, zone) {
-      roleInput.value = id;
-      zoneInput.value = zone;
-      switchTab('lookup');
-      handleSearch();
-    }
-
-    updateHistoryCount();
   </script>
 </body>
 </html>

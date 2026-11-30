@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/stalk.js": {
+      "maxDuration": 30
+    }
+  }
+}
